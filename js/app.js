@@ -25,6 +25,7 @@
     submitResult: null,
     submitError: false,
     analyticsChoice: 'unset',
+    analyticsScriptsActivated: false,
     bannerOpen: false,
     bannerReopened: false,
     bannerDetailsOpen: false,
@@ -806,10 +807,30 @@
   }
 
   function chooseAnalytics(choice) {
+    var previousChoice = state.analyticsChoice;
     bannerKit.saveAnalyticsPreference(choice);
     state.analyticsChoice = choice;
+
+    if (bannerKit.shouldRunAnalytics(choice)) {
+      var activated = bannerKit.activateDeferredAnalyticsScripts(choice, document);
+      if (activated > 0) {
+        state.analyticsScriptsActivated = true;
+      }
+    }
+
+    var recommendReload = bannerKit.needsReloadAfterWithdrawal(
+      previousChoice,
+      choice,
+      state.analyticsScriptsActivated
+    );
+
     state.bannerOpen = false;
-    setText('live-announcement', getT().banner.savedAnnouncement);
+    setText(
+      'live-announcement',
+      recommendReload
+        ? getT().banner.withdrawnReloadNote
+        : getT().banner.savedAnnouncement
+    );
     renderBanner();
     if (state.bannerReopened) {
       state.bannerReopened = false;

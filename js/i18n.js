@@ -290,9 +290,9 @@
         detailsToggleShow: 'Details',
         detailsToggleHide: 'Hide details',
         detailsBody: [
-          'This banner is reused from our Consent Banner Kit (Version 2) and is completely separate from the child-data consent step inside the enquiry form.',
-          'In this demo, no real analytics script loads even if you accept. Your choice is saved locally only as a plain preference ("accepted" or "declined") with no personal identifiers.',
-          'You can change or withdraw your choice at any time using the "Analytics choice" link in the footer.',
+          'This banner is reused from our Consent Banner Kit (Version 2) with styles bundled inside styles.css, and stays completely separate from the child-data consent step inside the enquiry form.',
+          'It fails closed: broken storage, corrupted data, or a changed banner version resets your choice and keeps analytics off. In this demo, no real analytics script loads even if you accept.',
+          'You can change or withdraw your choice at any time using the "Analytics choice" link in the footer. On a live site where a script had already run, refreshing the page stops it completely.',
         ],
         currentChoicePrefix: 'Current setting:',
         choiceUnset: 'Not chosen yet (analytics is off)',
@@ -302,6 +302,8 @@
         declineButton: 'Decline analytics',
         closeButton: 'Close',
         savedAnnouncement: 'Your analytics choice has been updated.',
+        withdrawnReloadNote:
+          'Analytics is now turned off for future loads. If a live script had already started running, please refresh this page to stop it completely.',
       },
       classes: {
         nursery: 'Nursery',
@@ -619,9 +621,9 @@
         detailsToggleShow: 'विवरण',
         detailsToggleHide: 'विवरण छिपाएँ',
         detailsBody: [
-          'यह बैनर हमारे Consent Banner Kit (संस्करण 2) से पुनः उपयोग किया गया है और फ़ॉर्म के बाल-डेटा सहमति चरण से पूरी तरह अलग है।',
-          'इस डेमो में, यदि आप स्वीकार करते हैं तब भी कोई वास्तविक एनालिटिक्स स्क्रिप्ट लोड नहीं होती। आपका विकल्प केवल एक साधारण सेटिंग के रूप में स्थानीय रूप से सहेजा जाता है।',
-          'आप फ़ुटर में दिए गए "एनालिटिक्स विकल्प" लिंक से कभी भी अपना विकल्प बदल सकते हैं या वापस ले सकते हैं।',
+          'यह बैनर हमारे Consent Banner Kit (संस्करण 2) से पुनः उपयोग किया गया है और इसकी स्टाइल styles.css में एक साथ शामिल हैं। यह फ़ॉर्म के बाल-डेटा सहमति चरण से पूरी तरह अलग है।',
+          'यह fail-closed तरीके से काम करता है: खराब स्टोरेज, टूटा हुआ डेटा या बदला हुआ संस्करण मिलने पर विकल्प रीसेट होकर एनालिटिक्स बंद रहता है। इस डेमो में स्वीकार करने पर भी कोई वास्तविक स्क्रिप्ट लोड नहीं होती।',
+          'आप फ़ुटर के "एनालिटिक्स विकल्प" लिंक से कभी भी विकल्प बदल या वापस ले सकते हैं। यदि किसी लाइव साइट पर स्क्रिप्ट पहले ही चल चुकी हो, तो पृष्ठ रीफ़्रेश करने पर वह पूरी तरह रुकती है।',
         ],
         currentChoicePrefix: 'वर्तमान स्थिति:',
         choiceUnset: 'अभी चुना नहीं गया (एनालिटिक्स बंद है)',
@@ -631,6 +633,8 @@
         declineButton: 'एनालिटिक्स अस्वीकार करें',
         closeButton: 'बंद करें',
         savedAnnouncement: 'आपका एनालिटिक्स विकल्प अपडेट हो गया है।',
+        withdrawnReloadNote:
+          'आगे के लिए एनालिटिक्स बंद कर दिया गया है। यदि कोई लाइव स्क्रिप्ट पहले ही चल चुकी हो, तो उसे पूरी तरह रोकने के लिए पृष्ठ रीफ़्रेश करें।',
       },
       classes: {
         nursery: 'नर्सरी (Nursery)',

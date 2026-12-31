@@ -13,7 +13,7 @@ Built with **plain HTML, CSS, and JavaScript** (no framework, no build step, zer
 2. Double-click `index.html` to open it directly in any browser (no server or build needed).
 3. Test at **360 px** mobile width and on desktop, including keyboard-only navigation (`Tab` / `Shift+Tab` / `Enter` / `Escape`).
 4. Run the automated test suite (Node 18+): `node --test tests/enquiry.test.js` (or `npm test`).
-5. Optional local server if you prefer HTTP: `python3 -m http.server 8000` and visit `http://localhost:8000`.
+5. Optional local server if you prefer HTTP: run `npm run dev` (runs `python3 -m http.server 8000`) and visit `http://localhost:8000`.
 
 ---
 
@@ -65,10 +65,14 @@ Built with **plain HTML, CSS, and JavaScript** (no framework, no build step, zer
 
 The bottom analytics choice bar reuses my Consent Banner Kit logic (`js/consentBanner.js`), kept strictly separate from the form’s child-data consent step.
 
-Weaknesses fixed from my Version 1 notes:
-1. **Removed asymmetric button emphasis:** Version 1 made “Accept” visually louder than “Decline”. Version 2 gives **Accept analytics** and **Decline analytics** identical border, background, height, and contrast weight.
-2. **Added reopen / withdrawal flow and keyboard Escape handling:** Version 1 had no obvious way to reopen preferences after closing. Version 2 adds a persistent **Analytics choice** button in the footer, handles `Escape` gracefully without implying consent, and returns keyboard focus to the trigger button.
-3. **Strict default-off gating:** In Version 2, `shouldRunAnalytics()` returns `false` for both `unset` and `declined`. Only an explicit click on Accept flips the preference, and in this demo **no real analytics script loads either way**.
+Carried over from Version 1:
+- **Fails closed:** Broken storage, corrupted JSON, or a changed banner version (`CONSENT_BANNER_VERSION`) resets the stored preference and asks again while keeping analytics off.
+- **Plain-text script gating with single-injection guard:** `activateDeferredAnalyticsScripts()` keeps `type="text/plain"` analytics blocks inert until active consent and marks each block so it is never injected twice.
+
+Weaknesses fixed / addressed from my Version 1 notes:
+1. **Fixed “styles not bundled”:** All Consent Banner Kit v2 CSS is now bundled directly inside `styles.css`, so the banner renders cleanly with zero separate stylesheet import to forget.
+2. **Addressed “scripts that already ran cannot be stopped”:** Browsers cannot unload JavaScript once it has started executing. In this demo no real analytics script loads either way, and for live sites Version 2 tracks whether a deferred script ran during the session — withdrawing consent saves `declined`, blocks future runs, and uses `needsReloadAfterWithdrawal()` to announce clearly that a page refresh is recommended to stop an already-running script.
+3. **Additional UX fixes in Version 2:** Equal visual weight for **Accept analytics** and **Decline analytics**, plus a persistent **Analytics choice** button in the footer, `Escape` key handling without implying consent, and keyboard focus return to the trigger button.
 
 ---
 
@@ -93,7 +97,7 @@ js/safeHandling.js                      URL/text personal-data checkers + demo r
 js/submitAdapter.js                     Configurable submit adapter (dummy default + endpoint mode)
 js/consentBanner.js                     Reused Consent Banner Kit v2 (default-off analytics preference)
 js/app.js                               Vanilla DOM controller wiring everything together
-tests/enquiry.test.js                   16 automated Node tests (no external packages needed)
+tests/enquiry.test.js                   19 automated Node tests (no external packages needed)
 ```
 
 ---
@@ -111,7 +115,7 @@ tests/enquiry.test.js                   16 automated Node tests (no external pac
 
 ## Automated Tests
 
-Run all 16 automated tests with Node’s built-in test runner (zero installs required):
+Run all 19 automated tests with Node’s built-in test runner (zero installs required):
 
 ```bash
 node --test tests/enquiry.test.js
@@ -134,6 +138,9 @@ What they cover:
 14. Full three-step happy path passing
 15. Consent Banner Kit v2 staying off by default and supporting withdrawal
 16. Static check confirming no `console.*` or `history.pushState`/`replaceState` calls in `js/`
+17. Fail-closed check on corrupted JSON, changed banner version, and throwing storage
+18. Deferred `text/plain` analytics script staying inert until accepted and never injecting twice
+19. Withdrawal flagging a page-refresh note only when scripts had been active in session
 
 ---
 

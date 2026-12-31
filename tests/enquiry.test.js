@@ -8,8 +8,11 @@ const {
   createInitialFormData,
 } = require('../js/constants.js');
 const {
+  BANNER_STORAGE_KEY,
+  activateDeferredAnalyticsScripts,
   clearAnalyticsPreference,
   loadAnalyticsPreference,
+  needsReloadAfterWithdrawal,
   saveAnalyticsPreference,
   shouldRunAnalytics,
 } = require('../js/consentBanner.js');
@@ -344,5 +347,74 @@ describe('Greenfield Admissions Enquiry Kit — automated tests', () => {
       assert.equal(/console\.(log|info|warn|debug)\s*\(/.test(content), false, file);
       assert.equal(/history\.(pushState|replaceState)\s*\(/.test(content), false, file);
     }
+  });
+
+  it('17. Consent Banner Kit v2 fails closed on corrupted JSON, old version, or broken storage', () => {
+    const corruptStorage = createMemoryStorage();
+    corruptStorage.setItem(BANNER_STORAGE_KEY, '{not-valid-json');
+    assert.equal(loadAnalyticsPreference(corruptStorage), null);
+
+    const oldVersionStorage = createMemoryStorage();
+    oldVersionStorage.setItem(
+      BANNER_STORAGE_KEY,
+      JSON.stringify({ choice: 'accepted', version: '1.0', updatedAt: '' })
+    );
+    assert.equal(loadAnalyticsPreference(oldVersionStorage), null);
+
+    const throwingStorage = {
+      getItem() {
+        throw new Error('storage disabled');
+      },
+      setItem() {
+        throw new Error('storage disabled');
+      },
+      removeItem() {
+        throw new Error('storage disabled');
+      },
+    };
+    assert.equal(loadAnalyticsPreference(throwingStorage), null);
+    assert.equal(saveAnalyticsPreference('declined', throwingStorage).choice, 'declined');
+  });
+
+  it('18. Deferred plain-text analytics scripts stay inert until accepted and never inject twice', () => {
+    const appended = [];
+    const attrs = new Map([['data-src', 'https://example.invalid/analytics.js']]);
+    const scriptNode = {
+      textContent: '',
+      getAttribute: (k) => (attrs.has(k) ? attrs.get(k) : null),
+      setAttribute: (k, v) => attrs.set(k, v),
+      parentNode: { appendChild: (el) => appended.push(el) },
+    };
+    const fakeDoc = {
+      querySelectorAll: () => [scriptNode],
+      createElement: () => {
+        const elAttrs = new Map();
+        return {
+          src: '',
+          async: false,
+          textContent: '',
+          setAttribute: (k, v) => elAttrs.set(k, v),
+          getAttribute: (k) => (elAttrs.has(k) ? elAttrs.get(k) : null),
+        };
+      },
+    };
+
+    assert.equal(activateDeferredAnalyticsScripts('unset', fakeDoc), 0);
+    assert.equal(activateDeferredAnalyticsScripts('declined', fakeDoc), 0);
+    assert.equal(appended.length, 0);
+
+    assert.equal(activateDeferredAnalyticsScripts('accepted', fakeDoc), 1);
+    assert.equal(appended.length, 1);
+    assert.equal(appended[0].src, 'https://example.invalid/analytics.js');
+
+    // Second call must NOT inject the same script again
+    assert.equal(activateDeferredAnalyticsScripts('accepted', fakeDoc), 0);
+    assert.equal(appended.length, 1);
+  });
+
+  it('19. Withdrawal flags a refresh note only when analytics scripts were active in session', () => {
+    assert.equal(needsReloadAfterWithdrawal('accepted', 'declined', true), true);
+    assert.equal(needsReloadAfterWithdrawal('accepted', 'declined', false), false);
+    assert.equal(needsReloadAfterWithdrawal('unset', 'declined', true), false);
   });
 });
