@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "description": "Plain HTML, CSS, and JavaScript bilingual admissions enquiry kit for the fictional Greenfield International School, Jaipur (Ref. ASJi/HR/TASK/2026/026).",
   "scripts": {
+    "dev": "python3 -m http.server 8000",
     "test": "node --test tests/enquiry.test.js"
   }
 }
