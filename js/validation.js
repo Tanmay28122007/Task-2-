@@ -1,6 +1,3 @@
-/**
- * Pure validation and step-navigation helpers for the 3-step enquiry form.
- */
 (function (root) {
   'use strict';
 
@@ -13,7 +10,7 @@
       ? require('./i18n.js')
       : root.GreenfieldKit.i18n;
 
-  var SIMPLE_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   var FIELD_ELEMENT_IDS = {
     childFirstName: 'field-child-first-name',
@@ -30,146 +27,59 @@
 
   function isValidEmail(raw) {
     var value = String(raw || '').trim();
-    return SIMPLE_EMAIL_PATTERN.test(value) && value.length <= 120;
+    return EMAIL_RE.test(value) && value.length <= 120;
   }
 
   function isValidPhone(raw) {
     var value = String(raw || '').trim();
-    if (!/^[+\d\s\-()]+$/.test(value)) {
-      return false;
-    }
-    var digitCount = value.replace(/\D/g, '').length;
-    return digitCount >= 7 && digitCount <= 15;
+    if (!/^[+\d\s\-()]+$/.test(value)) return false;
+    var digits = value.replace(/\D/g, '').length;
+    return digits >= 7 && digits <= 15;
   }
 
   function validateStep(step, data, lang) {
-    var messages = i18n.TRANSLATIONS[lang].form.errors;
+    var msgs = i18n.TRANSLATIONS[lang].form.errors;
     var errors = [];
+
+    function add(field, code) {
+      errors.push({ field: field, code: code, message: msgs[code] });
+    }
 
     if (step === 1) {
       var childName = String(data.childFirstName || '').trim();
-      if (!childName) {
-        errors.push({
-          field: 'childFirstName',
-          code: 'childFirstNameRequired',
-          message: messages.childFirstNameRequired,
-        });
-      } else if (childName.length < 2) {
-        errors.push({
-          field: 'childFirstName',
-          code: 'childFirstNameTooShort',
-          message: messages.childFirstNameTooShort,
-        });
-      } else if (childName.length > 60) {
-        errors.push({
-          field: 'childFirstName',
-          code: 'childFirstNameTooLong',
-          message: messages.childFirstNameTooLong,
-        });
-      }
+      if (!childName) add('childFirstName', 'childFirstNameRequired');
+      else if (childName.length < 2) add('childFirstName', 'childFirstNameTooShort');
+      else if (childName.length > 60) add('childFirstName', 'childFirstNameTooLong');
 
-      if (!data.classApplyingFor) {
-        errors.push({
-          field: 'classApplyingFor',
-          code: 'classRequired',
-          message: messages.classRequired,
-        });
-      }
-
-      if (!data.academicYear) {
-        errors.push({
-          field: 'academicYear',
-          code: 'academicYearRequired',
-          message: messages.academicYearRequired,
-        });
-      }
+      if (!data.classApplyingFor) add('classApplyingFor', 'classRequired');
+      if (!data.academicYear) add('academicYear', 'academicYearRequired');
     }
 
     if (step === 2) {
       var parentName = String(data.parentName || '').trim();
-      if (!parentName) {
-        errors.push({
-          field: 'parentName',
-          code: 'parentNameRequired',
-          message: messages.parentNameRequired,
-        });
-      } else if (parentName.length < 2) {
-        errors.push({
-          field: 'parentName',
-          code: 'parentNameTooShort',
-          message: messages.parentNameTooShort,
-        });
-      } else if (parentName.length > 80) {
-        errors.push({
-          field: 'parentName',
-          code: 'parentNameTooLong',
-          message: messages.parentNameTooLong,
-        });
-      }
+      if (!parentName) add('parentName', 'parentNameRequired');
+      else if (parentName.length < 2) add('parentName', 'parentNameTooShort');
+      else if (parentName.length > 80) add('parentName', 'parentNameTooLong');
 
       if (data.contactMethod === 'email') {
         var email = String(data.contactEmail || '').trim();
-        if (!email) {
-          errors.push({
-            field: 'contactEmail',
-            code: 'emailRequired',
-            message: messages.emailRequired,
-          });
-        } else if (!isValidEmail(email)) {
-          errors.push({
-            field: 'contactEmail',
-            code: 'emailInvalid',
-            message: messages.emailInvalid,
-          });
-        }
+        if (!email) add('contactEmail', 'emailRequired');
+        else if (!isValidEmail(email)) add('contactEmail', 'emailInvalid');
       } else {
         var phone = String(data.contactPhone || '').trim();
-        if (!phone) {
-          errors.push({
-            field: 'contactPhone',
-            code: 'phoneRequired',
-            message: messages.phoneRequired,
-          });
-        } else if (!isValidPhone(phone)) {
-          errors.push({
-            field: 'contactPhone',
-            code: 'phoneInvalid',
-            message: messages.phoneInvalid,
-          });
-        }
+        if (!phone) add('contactPhone', 'phoneRequired');
+        else if (!isValidPhone(phone)) add('contactPhone', 'phoneInvalid');
       }
 
       if (String(data.message || '').length > constants.MESSAGE_MAX_LENGTH) {
-        errors.push({
-          field: 'message',
-          code: 'messageTooLong',
-          message: messages.messageTooLong,
-        });
+        add('message', 'messageTooLong');
       }
     }
 
     if (step === 3) {
-      if (!data.isParentOrGuardian) {
-        errors.push({
-          field: 'isParentOrGuardian',
-          code: 'guardianRequired',
-          message: messages.guardianRequired,
-        });
-      }
-      if (!data.consentToContact) {
-        errors.push({
-          field: 'consentToContact',
-          code: 'consentContactRequired',
-          message: messages.consentContactRequired,
-        });
-      }
-      if (!data.consentToKeepEnquiry) {
-        errors.push({
-          field: 'consentToKeepEnquiry',
-          code: 'consentKeepRequired',
-          message: messages.consentKeepRequired,
-        });
-      }
+      if (!data.isParentOrGuardian) add('isParentOrGuardian', 'guardianRequired');
+      if (!data.consentToContact) add('consentToContact', 'consentContactRequired');
+      if (!data.consentToKeepEnquiry) add('consentToKeepEnquiry', 'consentKeepRequired');
     }
 
     return errors;
@@ -183,30 +93,18 @@
   }
 
   function translateErrors(errors, lang) {
-    var messages = i18n.TRANSLATIONS[lang].form.errors;
+    var msgs = i18n.TRANSLATIONS[lang].form.errors;
     return errors.map(function (err) {
-      return {
-        field: err.field,
-        code: err.code,
-        message: messages[err.code],
-      };
+      return { field: err.field, code: err.code, message: msgs[err.code] };
     });
   }
 
   function canAdvanceStep(currentStep, data, lang) {
     var errors = validateStep(currentStep, data, lang);
     if (errors.length > 0) {
-      return {
-        allowed: false,
-        nextStep: currentStep,
-        errors: errors,
-      };
+      return { allowed: false, nextStep: currentStep, errors: errors };
     }
-    return {
-      allowed: true,
-      nextStep: currentStep < 3 ? currentStep + 1 : 3,
-      errors: [],
-    };
+    return { allowed: true, nextStep: currentStep < 3 ? currentStep + 1 : 3, errors: [] };
   }
 
   function getPreviousStep(currentStep) {

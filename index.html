@@ -25,10 +25,8 @@
   <body>
     <a href="#enquiry-form" class="skip-link" id="skip-link">Skip to enquiry form</a>
 
-    <!-- Polite screen-reader announcement for banner preference updates -->
     <div class="sr-only" role="status" aria-live="polite" id="live-announcement"></div>
 
-    <!-- Top Header -->
     <header class="site-header">
       <div class="container header-inner">
         <a href="#top" class="brand-link">
@@ -66,11 +64,9 @@
       </div>
     </header>
 
-    <!-- Main Content -->
     <main id="top">
       <div class="hero-section">
         <div class="container hero-grid">
-          <!-- Editorial School Column -->
           <div class="hero-col">
             <p class="eyebrow" id="hero-eyebrow">Jaipur · Nursery to Class 12</p>
             <h1 class="hero-title" id="hero-title">Ask about admissions for your child</h1>
@@ -117,11 +113,8 @@
             </figure>
           </div>
 
-          <!-- Interactive Three-Step Form Column -->
           <div class="form-col">
-            <!-- Form Card -->
             <section id="enquiry-form" class="card" aria-label="Admissions enquiry form">
-              <!-- Progress Indicator -->
               <div class="progress-wrap">
                 <div class="progress-meta">
                   <p class="progress-count" id="progress-count">Step 1 of 3</p>
@@ -132,13 +125,11 @@
                 </nav>
               </div>
 
-              <!-- Step Heading -->
               <div class="step-header">
                 <h2 class="step-heading" id="step-heading" tabindex="-1">About your child</h2>
                 <p class="step-subtitle" id="step-subtitle"></p>
               </div>
 
-              <!-- Top Error Summary -->
               <div class="error-summary" role="alert" aria-live="assertive" id="error-summary" hidden>
                 <svg class="error-summary-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <circle cx="12" cy="12" r="10"></circle>
@@ -152,7 +143,6 @@
                 </div>
               </div>
 
-              <!-- Submit Failure Banner -->
               <div class="error-summary" role="alert" id="submit-error-box" hidden>
                 <svg class="error-summary-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <circle cx="12" cy="12" r="10"></circle>
@@ -163,7 +153,6 @@
               </div>
 
               <form id="admissions-form" novalidate>
-                <!-- STEP 1 -->
                 <div class="field-stack" id="step-panel-1">
                   <div class="field-group">
                     <label class="field-label" for="field-child-first-name">
@@ -216,7 +205,6 @@
                   </div>
                 </div>
 
-                <!-- STEP 2 -->
                 <div class="field-stack" id="step-panel-2" hidden>
                   <div class="field-group">
                     <label class="field-label" for="field-parent-name">
@@ -345,9 +333,7 @@
                   </div>
                 </div>
 
-                <!-- STEP 3 -->
                 <div class="field-stack" id="step-panel-3" hidden>
-                  <!-- Review Box -->
                   <div class="review-box">
                     <div class="review-header">
                       <h3 class="review-heading" id="review-heading">Quick check of your enquiry</h3>
@@ -356,7 +342,6 @@
                     <dl class="review-list" id="review-list"></dl>
                   </div>
 
-                  <!-- Plain-language Child-Data Notice with Version -->
                   <div class="notice-box">
                     <div class="notice-header">
                       <h3 class="notice-heading" id="notice-heading">Short child-data notice (draft)</h3>
@@ -366,7 +351,6 @@
                     <p class="notice-footnote" id="notice-no-marketing"></p>
                   </div>
 
-                  <!-- Separate Unticked Consent Checkboxes -->
                   <fieldset class="plain-fieldset">
                     <legend class="field-legend" id="consent-legend">Your confirmations (all boxes start unticked)</legend>
                     <p class="field-hint" id="consent-hint"></p>
@@ -438,7 +422,6 @@
                   </fieldset>
                 </div>
 
-                <!-- Navigation Buttons -->
                 <div class="form-actions">
                   <button type="button" class="btn-secondary" id="btn-back" hidden>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -463,7 +446,6 @@
               </form>
             </section>
 
-            <!-- Success Card -->
             <section id="success-card" class="card" aria-labelledby="enquiry-success-heading" hidden>
               <div class="success-header">
                 <svg class="success-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -506,7 +488,6 @@
         </div>
       </div>
 
-      <!-- Data Minimization Section -->
       <section id="data-notice" class="section-white" aria-labelledby="data-notice-heading">
         <div class="container">
           <div class="section-intro">
@@ -539,7 +520,6 @@
         </div>
       </section>
 
-      <!-- About Section -->
       <section id="about" class="section-canvas" aria-labelledby="about-heading">
         <div class="container">
           <div class="section-intro">
@@ -552,7 +532,6 @@
       </section>
     </main>
 
-    <!-- Footer -->
     <footer class="site-footer">
       <div class="container footer-inner">
         <div>
@@ -568,7 +547,6 @@
       </div>
     </footer>
 
-    <!-- Consent Banner Kit v2 (strictly separate from child-data form consent) -->
     <div
       class="consent-banner"
       role="region"
@@ -618,7 +596,6 @@
       </div>
     </div>
 
-    <!-- Plain JavaScript modules (work both directly via file:// and over HTTP, zero build step) -->
     <script src="./js/constants.js"></script>
     <script src="./js/i18n.js"></script>
     <script src="./js/safeHandling.js"></script>

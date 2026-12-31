@@ -1,11 +1,3 @@
-/**
- * Configurable Submit Adapter (plain JavaScript).
- *
- * - Default mode is "dummy": sends ZERO network requests, writes nothing to
- *   the page URL, and prints NO personal data to the console.
- * - "endpoint" mode sends a POST request to a caller-configured URL using a
- *   minimized JSON payload containing only the single chosen contact method.
- */
 (function (root) {
   'use strict';
 
@@ -23,7 +15,6 @@
       data.contactMethod === 'email'
         ? String(data.contactEmail || '').trim()
         : String(data.contactPhone || '').trim();
-
     var trimmedMessage = String(data.message || '').trim();
 
     var payload = {
@@ -44,10 +35,7 @@
       submittedAtIso: new Date().toISOString(),
     };
 
-    if (trimmedMessage) {
-      payload.message = trimmedMessage;
-    }
-
+    if (trimmedMessage) payload.message = trimmedMessage;
     return payload;
   }
 
@@ -56,19 +44,8 @@
     var mode = opts.mode || 'dummy';
 
     return async function submitEnquiry(data, lang) {
-      // Defense in depth: block submission if any confirmation is unticked
-      if (
-        !data.isParentOrGuardian ||
-        !data.consentToContact ||
-        !data.consentToKeepEnquiry
-      ) {
-        return {
-          ok: false,
-          mode: mode,
-          referenceId: '',
-          networkCalled: false,
-          error: 'CONSENT_INCOMPLETE',
-        };
+      if (!data.isParentOrGuardian || !data.consentToContact || !data.consentToKeepEnquiry) {
+        return { ok: false, mode: mode, referenceId: '', networkCalled: false, error: 'CONSENT_INCOMPLETE' };
       }
 
       var payload = buildMinimizedPayload(data, lang);
@@ -83,24 +60,12 @@
       }
 
       if (!opts.endpointUrl) {
-        return {
-          ok: false,
-          mode: 'endpoint',
-          referenceId: '',
-          networkCalled: false,
-          error: 'ENDPOINT_NOT_CONFIGURED',
-        };
+        return { ok: false, mode: 'endpoint', referenceId: '', networkCalled: false, error: 'ENDPOINT_NOT_CONFIGURED' };
       }
 
       var fetchFn = opts.fetchImpl || globalThis.fetch;
       if (typeof fetchFn !== 'function') {
-        return {
-          ok: false,
-          mode: 'endpoint',
-          referenceId: '',
-          networkCalled: false,
-          error: 'FETCH_UNAVAILABLE',
-        };
+        return { ok: false, mode: 'endpoint', referenceId: '', networkCalled: false, error: 'FETCH_UNAVAILABLE' };
       }
 
       try {
@@ -111,13 +76,7 @@
         });
 
         if (!response.ok) {
-          return {
-            ok: false,
-            mode: 'endpoint',
-            referenceId: '',
-            networkCalled: true,
-            error: 'HTTP_' + response.status,
-          };
+          return { ok: false, mode: 'endpoint', referenceId: '', networkCalled: true, error: 'HTTP_' + response.status };
         }
 
         return {
@@ -127,13 +86,7 @@
           networkCalled: true,
         };
       } catch (err) {
-        return {
-          ok: false,
-          mode: 'endpoint',
-          referenceId: '',
-          networkCalled: true,
-          error: 'NETWORK_ERROR',
-        };
+        return { ok: false, mode: 'endpoint', referenceId: '', networkCalled: true, error: 'NETWORK_ERROR' };
       }
     };
   }

@@ -1,7 +1,3 @@
-/**
- * Bilingual English (en) and Hindi (hi) copy dictionary.
- * Fictional school only: Greenfield International School, Jaipur.
- */
 (function (root) {
   'use strict';
 

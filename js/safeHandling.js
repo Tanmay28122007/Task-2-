@@ -1,6 +1,3 @@
-/**
- * Helpers that check personal data does not appear in page URLs or console output.
- */
 (function (root) {
   'use strict';
 
@@ -15,14 +12,14 @@
       var searchKeys = Array.from(parsed.searchParams.keys()).map(function (k) {
         return k.toLowerCase();
       });
-      var hashLower = parsed.hash.toLowerCase();
+      var hash = parsed.hash.toLowerCase();
 
       return constants.PERSONAL_DATA_KEYS.some(function (key) {
         var lower = key.toLowerCase();
         return (
           searchKeys.some(function (k) {
             return k === lower || k.indexOf(lower) !== -1;
-          }) || hashLower.indexOf(lower + '=') !== -1
+          }) || hash.indexOf(lower + '=') !== -1
         );
       });
     } catch (err) {
@@ -32,15 +29,11 @@
 
   function textContainsPersonalData(text, knownValues) {
     if (!text) return false;
-    var emailPattern = /[^\s@]+@[^\s@]+\.[^\s@]{2,}/;
-    if (emailPattern.test(text)) return true;
-
-    var phonePattern = /(?:\+?\d[\d\s\-()]{6,}\d)/;
-    if (phonePattern.test(text)) return true;
+    if (/[^\s@]+@[^\s@]+\.[^\s@]{2,}/.test(text)) return true;
+    if (/(?:\+?\d[\d\s\-()]{6,}\d)/.test(text)) return true;
 
     var lowered = text.toLowerCase();
-    var list = Array.isArray(knownValues) ? knownValues : [];
-    return list
+    return (Array.isArray(knownValues) ? knownValues : [])
       .map(function (v) {
         return String(v || '').trim().toLowerCase();
       })
@@ -53,8 +46,7 @@
   }
 
   function createSafeReferenceId() {
-    var randomDigits = Math.floor(1000 + Math.random() * 9000);
-    return 'GF-DEMO-' + randomDigits;
+    return 'GF-DEMO-' + Math.floor(1000 + Math.random() * 9000);
   }
 
   var api = {

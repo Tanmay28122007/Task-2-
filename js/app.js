@@ -1,7 +1,3 @@
-/**
- * Plain JavaScript DOM controller for the Greenfield Admissions Enquiry Kit.
- * Zero framework, zero build step, zero personal data in URLs or console logs.
- */
 (function () {
   'use strict';
 
@@ -14,7 +10,6 @@
 
   var submitAdapter = submitAdapterFactory.createSubmitAdapter({ mode: 'dummy' });
 
-  // Application state lives only in memory (never written to URL or console)
   var state = {
     lang: 'en',
     step: 1,
@@ -31,7 +26,6 @@
     bannerDetailsOpen: false,
   };
 
-  // Load saved analytics preference (non-identifying string only)
   var savedPref = bannerKit.loadAnalyticsPreference();
   if (savedPref) {
     state.analyticsChoice = savedPref.choice;
@@ -135,7 +129,6 @@
     document.documentElement.lang = state.lang;
     document.title = t.meta.pageTitle;
 
-    // Header
     setText('skip-link', t.header.skipToForm);
     setText('brand-text', t.header.schoolShort);
     byId('primary-nav').setAttribute('aria-label', t.header.navLabel);
@@ -148,7 +141,6 @@
     byId('btn-lang-en').setAttribute('aria-pressed', String(state.lang === 'en'));
     byId('btn-lang-hi').setAttribute('aria-pressed', String(state.lang === 'hi'));
 
-    // Hero
     setText('hero-eyebrow', t.hero.eyebrow);
     setText('hero-title', t.hero.title);
     setText('hero-subtitle', t.hero.subtitle);
@@ -170,7 +162,6 @@
       factsEl.appendChild(row);
     });
 
-    // Form labels & placeholders
     byId('enquiry-form').setAttribute('aria-label', t.form.formLabel);
     byId('steps-nav').setAttribute('aria-label', t.form.stepsNavLabel);
     setText('progress-required', t.form.requiredNote);
@@ -234,7 +225,6 @@
     setText('hint-message', t.form.fields.message.hint);
     byId('field-message').setAttribute('placeholder', t.form.fields.message.placeholder);
 
-    // Step 3 copy
     setText('review-heading', t.form.review.heading);
     setText('btn-review-edit', t.form.review.editButton);
     setText('notice-heading', t.form.notice.heading);
@@ -258,7 +248,6 @@
     setText('label-consent-keep', t.form.consent.keepLabel);
     setText('detail-consent-keep', t.form.consent.keepDetail);
 
-    // Buttons
     setText('label-btn-back', t.form.buttons.back);
     setText('label-btn-next', t.form.buttons.next);
     setText(
@@ -269,7 +258,6 @@
     setText('demo-note-below', t.form.demoNote);
     setText('label-btn-start-another', t.form.buttons.startAnother);
 
-    // Data notice section
     setText('dn-eyebrow', t.dataNoticeSection.eyebrow);
     setText('data-notice-heading', t.dataNoticeSection.heading);
     setText('dn-intro', t.dataNoticeSection.intro);
@@ -306,7 +294,6 @@
     setText('dn-handling-body', t.dataNoticeSection.handlingBody);
     setText('dn-to-confirm', t.dataNoticeSection.toConfirmNote);
 
-    // About & Footer
     setText('about-eyebrow', t.aboutSection.eyebrow);
     setText('about-heading', t.aboutSection.heading);
     setText('about-body', t.aboutSection.body);
@@ -589,7 +576,6 @@
     byId('step-panel-2').hidden = state.step !== 2;
     byId('step-panel-3').hidden = state.step !== 3;
 
-    // Keep control values synced with in-memory state
     byId('field-child-first-name').value = state.formData.childFirstName;
     byId('field-class-applying-for').value = state.formData.classApplyingFor;
     byId('field-academic-year').value = state.formData.academicYear;
@@ -858,13 +844,11 @@
   }
 
   function bindEvents() {
-    // Campus image fallback
     byId('campus-img').addEventListener('error', function () {
       byId('campus-img').hidden = true;
       byId('campus-fallback').hidden = false;
     });
 
-    // Language switch
     byId('btn-lang-en').addEventListener('click', function () {
       switchLanguage('en');
     });
@@ -872,7 +856,6 @@
       switchLanguage('hi');
     });
 
-    // Form fields
     byId('field-child-first-name').addEventListener('input', function (e) {
       updateField('childFirstName', e.target.value);
     });
@@ -886,7 +869,6 @@
       updateField('parentName', e.target.value);
     });
 
-    // Email OR Phone segmented radios + keyboard focus styling fallback
     [
       { radioId: 'radio-contact-email', labelId: 'option-email', method: 'email' },
       { radioId: 'radio-contact-phone', labelId: 'option-phone', method: 'phone' },
@@ -921,7 +903,6 @@
       updateField('message', e.target.value);
     });
 
-    // Separate consent checkboxes
     byId('field-consent-guardian').addEventListener('change', function (e) {
       updateField('isParentOrGuardian', e.target.checked);
     });
@@ -932,7 +913,6 @@
       updateField('consentToKeepEnquiry', e.target.checked);
     });
 
-    // Navigation & submission
     byId('btn-review-edit').addEventListener('click', function () {
       jumpToStep(1);
     });
@@ -941,7 +921,6 @@
     byId('admissions-form').addEventListener('submit', handleSubmit);
     byId('btn-start-another').addEventListener('click', handleStartAnother);
 
-    // Consent Banner Kit v2
     byId('btn-banner-decline').addEventListener('click', function () {
       chooseAnalytics('declined');
     });
@@ -962,7 +941,6 @@
     });
   }
 
-  // Initial render
   bindEvents();
   renderStaticCopy();
   renderFormView();

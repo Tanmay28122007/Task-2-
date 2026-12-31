@@ -1,25 +1,5 @@
-/**
- * Reused Consent Banner Kit — Version 2 (analytics choice only).
- *
- * Kept strictly separate from the admissions child-data consent step inside
- * the form. Stores only a non-identifying preference value.
- *
- * Carried over from Version 1:
- * - Fails closed: broken storage, corrupted JSON, or a changed banner version
- *   resets the choice to "unset" (asks again) and keeps optional analytics off.
- * - Blocked scripts stay as plain text (`type="text/plain"`) until consent and
- *   are marked after activation so they are never injected twice.
- *
- * Improvements made from Version 1 notes:
- * 1. Styles bundled directly inside styles.css (fixes "styles not bundled"):
- *    no separate stylesheet import to forget or fall out of sync.
- * 2. Honest handling of already-running scripts on withdrawal (addresses
- *    "scripts that already ran cannot be stopped"): saves "declined", blocks
- *    any further script activation, and signals when a page refresh is needed
- *    to stop a script that had already executed in the current session.
- * 3. Equal visual weight for "Accept analytics" and "Decline analytics", plus
- *    a persistent footer reopen button, Escape handling, and focus return.
- */
+// Consent Banner Kit v2 — kept separate from child-data form consent.
+// Styles are bundled in styles.css (fixes v1 gap). Fails closed on bad storage/version.
 (function (root) {
   'use strict';
 
@@ -58,7 +38,6 @@
       }
       return null;
     } catch (err) {
-      // Fail closed on corrupted JSON or storage read errors
       return null;
     }
   }
@@ -70,15 +49,11 @@
       version: constants.CONSENT_BANNER_VERSION,
       updatedAt: new Date().toISOString(),
     };
-
     if (store) {
       try {
         store.setItem(BANNER_STORAGE_KEY, JSON.stringify(record));
-      } catch (err) {
-        // Ignore storage quota or privacy-mode blocks
-      }
+      } catch (err) {}
     }
-
     return record;
   }
 
@@ -87,68 +62,47 @@
     if (!store) return;
     try {
       store.removeItem(BANNER_STORAGE_KEY);
-    } catch (err) {
-      // Ignore storage access errors
-    }
+    } catch (err) {}
   }
 
   function shouldRunAnalytics(choice) {
     return choice === 'accepted';
   }
 
-  /**
-   * Activates deferred <script type="text/plain" data-consent-category="analytics">
-   * blocks only after active acceptance, and marks each node so it is never
-   * injected twice. Returns the number of scripts newly activated.
-   */
+  // Runs type="text/plain" analytics tags once after consent; never injects twice.
   function activateDeferredAnalyticsScripts(choice, doc) {
     if (!shouldRunAnalytics(choice) || !doc || typeof doc.querySelectorAll !== 'function') {
       return 0;
     }
-
-    var nodes = doc.querySelectorAll(
-      'script[type="text/plain"][data-consent-category="analytics"]'
-    );
-    var activatedCount = 0;
+    var nodes = doc.querySelectorAll('script[type="text/plain"][data-consent-category="analytics"]');
+    var count = 0;
 
     for (var i = 0; i < nodes.length; i += 1) {
       var node = nodes[i];
-      if (node.getAttribute('data-consent-activated') === 'true') {
-        continue;
-      }
+      if (node.getAttribute('data-consent-activated') === 'true') continue;
 
-      var liveScript = doc.createElement('script');
+      var script = doc.createElement('script');
       var src = node.getAttribute('src') || node.getAttribute('data-src');
       if (src) {
-        liveScript.src = src;
-        liveScript.async = true;
+        script.src = src;
+        script.async = true;
       } else {
-        liveScript.textContent = node.textContent || '';
+        script.textContent = node.textContent || '';
       }
-      liveScript.setAttribute('data-consent-category', 'analytics');
-      liveScript.setAttribute('data-consent-activated', 'true');
+      script.setAttribute('data-consent-category', 'analytics');
+      script.setAttribute('data-consent-activated', 'true');
 
       node.setAttribute('data-consent-activated', 'true');
       if (node.parentNode && typeof node.parentNode.appendChild === 'function') {
-        node.parentNode.appendChild(liveScript);
+        node.parentNode.appendChild(script);
       }
-      activatedCount += 1;
+      count += 1;
     }
-
-    return activatedCount;
+    return count;
   }
 
-  /**
-   * Because a browser cannot unload JavaScript that has already started running,
-   * report clearly when withdrawing consent after analytics scripts were active
-   * in this page session so the UI can recommend a page refresh.
-   */
-  function needsReloadAfterWithdrawal(previousChoice, nextChoice, scriptsActivatedInSession) {
-    return (
-      previousChoice === 'accepted' &&
-      nextChoice === 'declined' &&
-      Boolean(scriptsActivatedInSession)
-    );
+  function needsReloadAfterWithdrawal(previousChoice, nextChoice, scriptsActivated) {
+    return previousChoice === 'accepted' && nextChoice === 'declined' && Boolean(scriptsActivated);
   }
 
   var api = {
