@@ -3,17 +3,17 @@
 Draft front-end exercise on fictional facts (**Ref. No.: ASJi/HR/TASK/2026/026**).  
 This repository is for learning and review only. It is **not** a legal opinion and does not establish legal standing for any website or school.
 
+Built with **plain HTML, CSS, and JavaScript** (no framework, no build step, zero runtime dependencies).
+
 ---
 
 ## How to Open It (5 lines)
 
-1. Install dependencies: `npm install`
-2. Start the local preview server: `npm run dev`
-3. Open `http://localhost:3000` in your browser (test at 360 px mobile width and desktop).
-4. Run the automated test suite: `npx tsx --test tests/enquiry.test.ts`
-5. Build for review: `npm run build`
-
-*(Note: While the interactive preview uses Vite + React + Tailwind for the AI Studio runtime, all core form logic — validation, bilingual dictionary, submit adapter, URL/console hygiene helpers, and Consent Banner Kit v2 — lives in framework-agnostic modules inside `src/kit/` with zero React dependencies.)*
+1. Download or clone this repository (`git clone https://github.com/Tanmay28122007/Task-2-.git`).
+2. Double-click `index.html` to open it directly in any browser (no server or build needed).
+3. Test at **360 px** mobile width and on desktop, including keyboard-only navigation (`Tab` / `Shift+Tab` / `Enter` / `Escape`).
+4. Run the automated test suite (Node 18+): `node --test tests/enquiry.test.js` (or `npm test`).
+5. Optional local server if you prefer HTTP: `python3 -m http.server 8000` and visit `http://localhost:8000`.
 
 ---
 
@@ -63,7 +63,7 @@ This repository is for learning and review only. It is **not** a legal opinion a
 
 ## Consent Banner Kit Reuse (Version 1 → Version 2 Fixes)
 
-The bottom analytics choice bar reuses my Consent Banner Kit logic (`src/kit/consentBanner.ts` and `src/components/ConsentBanner.tsx`), kept strictly separate from the form’s child-data consent step.
+The bottom analytics choice bar reuses my Consent Banner Kit logic (`js/consentBanner.js`), kept strictly separate from the form’s child-data consent step.
 
 Weaknesses fixed from my Version 1 notes:
 1. **Removed asymmetric button emphasis:** Version 1 made “Accept” visually louder than “Decline”. Version 2 gives **Accept analytics** and **Decline analytics** identical border, background, height, and contrast weight.
@@ -74,9 +74,27 @@ Weaknesses fixed from my Version 1 notes:
 
 ## Safe Handling & Submit Adapter
 
-- **No URL storage:** Form answers live only in temporary React memory and never appear in the query string or hash fragment.
-- **No console logging of personal data:** Neither the form nor the submit adapter prints names, emails, phones, or messages to the browser console.
-- **Configurable submit adapter (`src/kit/submitAdapter.ts`):** One function (`createSubmitAdapter`) handles submission in either `dummy` mode (the default — zero network calls, returns a non-identifying reference like `GF-DEMO-4821`) or `endpoint` mode (sends a minimized JSON payload containing only the single chosen contact method to a configured URL).
+- **No URL storage:** Form answers live only in temporary JavaScript memory and never appear in the query string or hash fragment.
+- **No console logging of personal data:** Neither the page script nor the submit adapter prints names, emails, phones, or messages to the browser console (also checked by automated test 16).
+- **Configurable submit adapter (`js/submitAdapter.js`):** One function (`createSubmitAdapter`) handles submission in either `dummy` mode (the default — zero network calls, returns a non-identifying reference like `GF-DEMO-4821`) or `endpoint` mode (sends a minimized JSON payload containing only the single chosen contact method to a configured URL).
+
+---
+
+## Project Structure
+
+```text
+index.html                              Semantic HTML page (header, hero, 3-step form, notice, footer, banner)
+styles.css                              Mobile-first plain CSS (360 px to desktop, focus rings, contrast)
+assets/images/                          Fictional courtyard campus illustration
+js/constants.js                         Shared constants, option lists, initial state
+js/i18n.js                              English and Hindi dictionary + template helper
+js/validation.js                        Step validation, step moves, error translation, field ID map
+js/safeHandling.js                      URL/text personal-data checkers + demo reference generator
+js/submitAdapter.js                     Configurable submit adapter (dummy default + endpoint mode)
+js/consentBanner.js                     Reused Consent Banner Kit v2 (default-off analytics preference)
+js/app.js                               Vanilla DOM controller wiring everything together
+tests/enquiry.test.js                   16 automated Node tests (no external packages needed)
+```
 
 ---
 
@@ -93,27 +111,29 @@ Weaknesses fixed from my Version 1 notes:
 
 ## Automated Tests
 
-Run all 14 automated tests with Node’s built-in test runner:
+Run all 16 automated tests with Node’s built-in test runner (zero installs required):
 
 ```bash
-npx tsx --test tests/enquiry.test.ts
+node --test tests/enquiry.test.js
 ```
 
 What they cover:
 1. Step 1 validation and mapped DOM focus IDs
-2. Step 1 passing on valid fictional child data
-3. Step 2 email validation while ignoring unused phone input
-4. Step 2 international/Indian phone validation
-5. Step 2 optional message max-length check
-6. All Step 3 consent checkboxes starting unticked
-7. Step 3 blocking submission until guardian, contact, and keep boxes are all ticked
-8. EN/HI language switch translating active error messages while preserving codes
-9. Submit adapter rejecting incomplete consent even in dummy mode
-10. Dummy mode making zero `fetch` calls and writing no personal data to console
-11. Endpoint mode sending only the single selected contact channel and notice version
-12. URL hygiene check rejecting personal keys and confirming excluded fields are absent
-13. Full three-step happy path passing
-14. Consent Banner Kit v2 staying off by default and supporting withdrawal
+2. Step moves forward only when valid and backward cleanly
+3. Step 1 passing on valid fictional child data in EN and HI
+4. Step 2 email validation while ignoring unused phone input
+5. Step 2 international/Indian phone validation
+6. Step 2 optional message max-length check
+7. All Step 3 consent checkboxes starting unticked
+8. Step 3 blocking submission until guardian, contact, and keep boxes are all ticked
+9. EN/HI language switch translating active error messages while preserving typed values
+10. Submit adapter rejecting incomplete consent even in dummy mode
+11. Dummy mode making zero `fetch` calls and writing no personal data to console
+12. Endpoint mode sending only the single selected contact channel and notice version
+13. URL hygiene check detecting personal keys and confirming excluded fields are absent
+14. Full three-step happy path passing
+15. Consent Banner Kit v2 staying off by default and supporting withdrawal
+16. Static check confirming no `console.*` or `history.pushState`/`replaceState` calls in `js/`
 
 ---
 
@@ -128,8 +148,9 @@ Most school enquiry forms force parents to enter *both* an email address and a p
 ## Where I Used AI
 
 I used AI assistance during this task for:
-- Drafting the initial TypeScript/React scaffolding, Tailwind responsive layout, and bilingual English/Hindi translation phrasing (which I reviewed for plain, respectful wording).
-- Generating the automated `node:test` test cases under `tests/enquiry.test.ts` and the fictional courtyard illustration (`src/assets/images/greenfield_campus_jaipur_*.jpg`).
-- Checking keyboard focus flow, ARIA attributes (`aria-describedby`, `aria-invalid`, `role="alert"`), and wording against the brief’s rules (avoiding legal overclaims and prohibited words).
+- Drafting the HTML, CSS, plain JavaScript structure, and bilingual English/Hindi translation phrasing (which I reviewed for plain, respectful wording).
+- Refactoring the prototype into plain HTML, CSS, and JavaScript with zero framework or build step, and expanding the automated `node:test` suite under `tests/enquiry.test.js`.
+- Generating the fictional courtyard illustration (`assets/images/greenfield_campus_jaipur_*.jpg`).
+- Checking keyboard focus flow, ARIA attributes (`aria-describedby`, `aria-invalid`, `role="alert"`), colour contrast, and wording against the brief’s rules (avoiding legal overclaims and prohibited words).
 
 I am ready to walk through and explain every module, validation rule, banner change, and test in my own words during review.

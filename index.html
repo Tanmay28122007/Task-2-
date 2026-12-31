@@ -14,16 +14,617 @@
       content="A bilingual English and Hindi three-step admissions enquiry form for the fictional Greenfield International School, Jaipur."
     />
     <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="./styles.css" />
   </head>
-  <body class="bg-[#F6F7F5] text-[#16201A] antialiased selection:bg-[#1B4D3E]/15 selection:text-[#16201A]">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+  <body>
+    <a href="#enquiry-form" class="skip-link" id="skip-link">Skip to enquiry form</a>
+
+    <!-- Polite screen-reader announcement for banner preference updates -->
+    <div class="sr-only" role="status" aria-live="polite" id="live-announcement"></div>
+
+    <!-- Top Header -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#top" class="brand-link">
+          <svg class="school-crest" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path
+              d="M5 10.5C5 7.46243 7.46243 5 10.5 5H21.5C24.5376 5 27 7.46243 27 10.5V16.5C27 22.8513 21.8513 27.5 16 28.5C10.1487 27.5 5 22.8513 5 16.5V10.5Z"
+              stroke="#1B4D3E"
+              stroke-width="1.6"
+              fill="#E9F0EC"
+            />
+            <path
+              d="M11 21V15.5C11 12.7386 13.2386 10.5 16 10.5C18.7614 10.5 21 12.7386 21 15.5V21"
+              stroke="#1B4D3E"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+            <path
+              d="M16 14C16 14 13.8 15.6 13.8 17.8C13.8 19.2 14.8 20.2 16 20.5C17.2 20.2 18.2 19.2 18.2 17.8C18.2 15.6 16 14 16 14Z"
+              fill="#9A7B3E"
+            />
+          </svg>
+          <span class="brand-text" id="brand-text">Greenfield International</span>
+        </a>
+
+        <nav class="primary-nav" aria-label="Primary navigation" id="primary-nav">
+          <a href="#enquiry-form" id="nav-admissions">Admissions</a>
+          <a href="#data-notice" id="nav-notice">Data Notice</a>
+          <a href="#about" id="nav-about">About</a>
+        </nav>
+
+        <div class="lang-switch" role="group" aria-label="Choose language" id="lang-switch-group">
+          <button type="button" class="lang-btn" id="btn-lang-en" lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" id="btn-lang-hi" lang="hi" aria-pressed="false">हिन्दी</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="top">
+      <div class="hero-section">
+        <div class="container hero-grid">
+          <!-- Editorial School Column -->
+          <div class="hero-col">
+            <p class="eyebrow" id="hero-eyebrow">Jaipur · Nursery to Class 12</p>
+            <h1 class="hero-title" id="hero-title">Ask about admissions for your child</h1>
+            <p class="hero-subtitle" id="hero-subtitle">
+              A short, three-step enquiry form for families in India and abroad. We only ask for the essentials needed to reply to your question.
+            </p>
+
+            <dl class="quick-facts" id="hero-quick-facts"></dl>
+
+            <figure class="campus-figure">
+              <div class="campus-frame">
+                <img
+                  id="campus-img"
+                  class="campus-img"
+                  src="./assets/images/greenfield_campus_jaipur_1798706108323.jpg"
+                  alt="Sunlit sandstone courtyard with arches and green trees at Greenfield International School, Jaipur"
+                  referrerpolicy="no-referrer"
+                />
+                <div id="campus-fallback" class="campus-fallback" hidden>
+                  <svg class="school-crest" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <path
+                      d="M5 10.5C5 7.46243 7.46243 5 10.5 5H21.5C24.5376 5 27 7.46243 27 10.5V16.5C27 22.8513 21.8513 27.5 16 28.5C10.1487 27.5 5 22.8513 5 16.5V10.5Z"
+                      stroke="#1B4D3E"
+                      stroke-width="1.6"
+                      fill="#E9F0EC"
+                    />
+                    <path
+                      d="M11 21V15.5C11 12.7386 13.2386 10.5 16 10.5C18.7614 10.5 21 12.7386 21 15.5V21"
+                      stroke="#1B4D3E"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    />
+                    <path
+                      d="M16 14C16 14 13.8 15.6 13.8 17.8C13.8 19.2 14.8 20.2 16 20.5C17.2 20.2 18.2 19.2 18.2 17.8C18.2 15.6 16 14 16 14Z"
+                      fill="#9A7B3E"
+                    />
+                  </svg>
+                  <p id="campus-fallback-name">Greenfield International School, Jaipur</p>
+                </div>
+              </div>
+              <figcaption class="campus-caption" id="campus-caption">
+                Fictional campus illustration for Greenfield International School, Jaipur.
+              </figcaption>
+            </figure>
+          </div>
+
+          <!-- Interactive Three-Step Form Column -->
+          <div class="form-col">
+            <!-- Form Card -->
+            <section id="enquiry-form" class="card" aria-label="Admissions enquiry form">
+              <!-- Progress Indicator -->
+              <div class="progress-wrap">
+                <div class="progress-meta">
+                  <p class="progress-count" id="progress-count">Step 1 of 3</p>
+                  <p class="progress-required" id="progress-required">Fields marked with * are needed.</p>
+                </div>
+                <nav aria-label="Enquiry steps" id="steps-nav">
+                  <ol class="step-list" id="step-list"></ol>
+                </nav>
+              </div>
+
+              <!-- Step Heading -->
+              <div class="step-header">
+                <h2 class="step-heading" id="step-heading" tabindex="-1">About your child</h2>
+                <p class="step-subtitle" id="step-subtitle"></p>
+              </div>
+
+              <!-- Top Error Summary -->
+              <div class="error-summary" role="alert" aria-live="assertive" id="error-summary" hidden>
+                <svg class="error-summary-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <div class="error-summary-body">
+                  <h3 class="error-summary-title" id="error-summary-title"></h3>
+                  <p class="error-summary-hint" id="error-summary-hint"></p>
+                  <ul class="error-summary-list" id="error-summary-list"></ul>
+                </div>
+              </div>
+
+              <!-- Submit Failure Banner -->
+              <div class="error-summary" role="alert" id="submit-error-box" hidden>
+                <svg class="error-summary-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <p class="error-summary-title" id="submit-error-text"></p>
+              </div>
+
+              <form id="admissions-form" novalidate>
+                <!-- STEP 1 -->
+                <div class="field-stack" id="step-panel-1">
+                  <div class="field-group">
+                    <label class="field-label" for="field-child-first-name">
+                      <span id="label-child-first-name">Child’s first name</span><span class="req-star" aria-hidden="true">*</span>
+                    </label>
+                    <p class="field-hint" id="hint-child-first-name"></p>
+                    <input
+                      class="field-input"
+                      id="field-child-first-name"
+                      name="childFirstName"
+                      type="text"
+                      autocomplete="given-name"
+                      required
+                      aria-required="true"
+                      aria-describedby="hint-child-first-name"
+                    />
+                    <p class="field-error" id="error-child-first-name" hidden></p>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="field-class-applying-for">
+                      <span id="label-class-applying-for">Class applying for</span><span class="req-star" aria-hidden="true">*</span>
+                    </label>
+                    <p class="field-hint" id="hint-class-applying-for"></p>
+                    <select
+                      class="field-select"
+                      id="field-class-applying-for"
+                      name="classApplyingFor"
+                      required
+                      aria-required="true"
+                      aria-describedby="hint-class-applying-for"
+                    ></select>
+                    <p class="field-error" id="error-class-applying-for" hidden></p>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="field-academic-year">
+                      <span id="label-academic-year">Academic year</span><span class="req-star" aria-hidden="true">*</span>
+                    </label>
+                    <p class="field-hint" id="hint-academic-year"></p>
+                    <select
+                      class="field-select"
+                      id="field-academic-year"
+                      name="academicYear"
+                      required
+                      aria-required="true"
+                      aria-describedby="hint-academic-year"
+                    ></select>
+                    <p class="field-error" id="error-academic-year" hidden></p>
+                  </div>
+                </div>
+
+                <!-- STEP 2 -->
+                <div class="field-stack" id="step-panel-2" hidden>
+                  <div class="field-group">
+                    <label class="field-label" for="field-parent-name">
+                      <span id="label-parent-name">Parent or guardian name</span><span class="req-star" aria-hidden="true">*</span>
+                    </label>
+                    <p class="field-hint" id="hint-parent-name"></p>
+                    <input
+                      class="field-input"
+                      id="field-parent-name"
+                      name="parentName"
+                      type="text"
+                      autocomplete="name"
+                      required
+                      aria-required="true"
+                      aria-describedby="hint-parent-name"
+                    />
+                    <p class="field-error" id="error-parent-name" hidden></p>
+                  </div>
+
+                  <fieldset class="plain-fieldset">
+                    <legend class="field-legend">
+                      <span id="legend-contact-method">How should we reach you?</span><span class="req-star" aria-hidden="true">*</span>
+                    </legend>
+                    <p class="field-hint" id="hint-contact-method"></p>
+                    <div class="contact-grid">
+                      <label class="contact-option is-selected" id="option-email">
+                        <input
+                          type="radio"
+                          name="contactMethod"
+                          value="email"
+                          id="radio-contact-email"
+                          class="sr-only"
+                          checked
+                        />
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                        </svg>
+                        <span id="label-option-email">Email</span>
+                      </label>
+                      <label class="contact-option" id="option-phone">
+                        <input
+                          type="radio"
+                          name="contactMethod"
+                          value="phone"
+                          id="radio-contact-phone"
+                          class="sr-only"
+                        />
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                        </svg>
+                        <span id="label-option-phone">Phone</span>
+                      </label>
+                    </div>
+                  </fieldset>
+
+                  <div class="field-group" id="group-contact-email">
+                    <label class="field-label" for="field-contact-email">
+                      <span id="label-contact-email">Email address</span><span class="req-star" aria-hidden="true">*</span>
+                    </label>
+                    <p class="field-hint" id="hint-contact-email"></p>
+                    <input
+                      class="field-input"
+                      id="field-contact-email"
+                      name="contactEmail"
+                      type="email"
+                      inputmode="email"
+                      autocomplete="email"
+                      required
+                      aria-required="true"
+                      aria-describedby="hint-contact-email"
+                    />
+                    <p class="field-error" id="error-contact-email" hidden></p>
+                  </div>
+
+                  <div class="field-group" id="group-contact-phone" hidden>
+                    <label class="field-label" for="field-contact-phone">
+                      <span id="label-contact-phone">Phone number</span><span class="req-star" aria-hidden="true">*</span>
+                    </label>
+                    <p class="field-hint" id="hint-contact-phone"></p>
+                    <input
+                      class="field-input"
+                      id="field-contact-phone"
+                      name="contactPhone"
+                      type="tel"
+                      inputmode="tel"
+                      autocomplete="tel"
+                      required
+                      aria-required="true"
+                      aria-describedby="hint-contact-phone"
+                    />
+                    <p class="field-error" id="error-contact-phone" hidden></p>
+                  </div>
+
+                  <div class="field-group with-divider">
+                    <div class="field-label-row">
+                      <label class="field-label" for="field-preferred-time" id="label-preferred-time">Preferred time to contact</label>
+                      <span class="optional-tag" id="optional-tag-time">Optional</span>
+                    </div>
+                    <p class="field-hint" id="hint-preferred-time"></p>
+                    <select
+                      class="field-select"
+                      id="field-preferred-time"
+                      name="preferredTime"
+                      aria-describedby="hint-preferred-time"
+                    ></select>
+                  </div>
+
+                  <div class="field-group">
+                    <div class="field-label-row">
+                      <label class="field-label" for="field-message" id="label-message">Short message</label>
+                      <span class="optional-tag" id="optional-tag-message">Optional</span>
+                    </div>
+                    <p class="field-hint" id="hint-message"></p>
+                    <textarea
+                      class="field-textarea"
+                      id="field-message"
+                      name="message"
+                      rows="3"
+                      aria-describedby="hint-message counter-message"
+                    ></textarea>
+                    <div class="message-footer">
+                      <p class="field-error" id="error-message" hidden></p>
+                      <p class="char-counter" id="counter-message">0 / 400 characters</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- STEP 3 -->
+                <div class="field-stack" id="step-panel-3" hidden>
+                  <!-- Review Box -->
+                  <div class="review-box">
+                    <div class="review-header">
+                      <h3 class="review-heading" id="review-heading">Quick check of your enquiry</h3>
+                      <button type="button" class="text-link-btn" id="btn-review-edit">Edit</button>
+                    </div>
+                    <dl class="review-list" id="review-list"></dl>
+                  </div>
+
+                  <!-- Plain-language Child-Data Notice with Version -->
+                  <div class="notice-box">
+                    <div class="notice-header">
+                      <h3 class="notice-heading" id="notice-heading">Short child-data notice (draft)</h3>
+                      <span class="notice-version" id="notice-version"></span>
+                    </div>
+                    <div class="notice-paragraphs" id="notice-paragraphs"></div>
+                    <p class="notice-footnote" id="notice-no-marketing"></p>
+                  </div>
+
+                  <!-- Separate Unticked Consent Checkboxes -->
+                  <fieldset class="plain-fieldset">
+                    <legend class="field-legend" id="consent-legend">Your confirmations (all boxes start unticked)</legend>
+                    <p class="field-hint" id="consent-hint"></p>
+
+                    <div class="consent-list">
+                      <div class="consent-card" id="card-consent-guardian">
+                        <label class="consent-label" for="field-consent-guardian">
+                          <input
+                            class="consent-checkbox"
+                            type="checkbox"
+                            id="field-consent-guardian"
+                            name="isParentOrGuardian"
+                            required
+                            aria-required="true"
+                            aria-describedby="detail-consent-guardian"
+                          />
+                          <span class="consent-copy">
+                            <span class="consent-title">
+                              <span id="label-consent-guardian"></span><span class="req-star" aria-hidden="true">*</span>
+                            </span>
+                            <span class="consent-detail" id="detail-consent-guardian"></span>
+                          </span>
+                        </label>
+                        <p class="field-error consent-error" id="error-consent-guardian" hidden></p>
+                      </div>
+
+                      <div class="consent-card" id="card-consent-contact">
+                        <label class="consent-label" for="field-consent-contact">
+                          <input
+                            class="consent-checkbox"
+                            type="checkbox"
+                            id="field-consent-contact"
+                            name="consentToContact"
+                            required
+                            aria-required="true"
+                            aria-describedby="detail-consent-contact"
+                          />
+                          <span class="consent-copy">
+                            <span class="consent-title">
+                              <span id="label-consent-contact"></span><span class="req-star" aria-hidden="true">*</span>
+                            </span>
+                            <span class="consent-detail" id="detail-consent-contact"></span>
+                          </span>
+                        </label>
+                        <p class="field-error consent-error" id="error-consent-contact" hidden></p>
+                      </div>
+
+                      <div class="consent-card" id="card-consent-keep">
+                        <label class="consent-label" for="field-consent-keep">
+                          <input
+                            class="consent-checkbox"
+                            type="checkbox"
+                            id="field-consent-keep"
+                            name="consentToKeepEnquiry"
+                            required
+                            aria-required="true"
+                            aria-describedby="detail-consent-keep"
+                          />
+                          <span class="consent-copy">
+                            <span class="consent-title">
+                              <span id="label-consent-keep"></span><span class="req-star" aria-hidden="true">*</span>
+                            </span>
+                            <span class="consent-detail" id="detail-consent-keep"></span>
+                          </span>
+                        </label>
+                        <p class="field-error consent-error" id="error-consent-keep" hidden></p>
+                      </div>
+                    </div>
+                  </fieldset>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="form-actions">
+                  <button type="button" class="btn-secondary" id="btn-back" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="m12 19-7-7 7-7"></path>
+                      <path d="M19 12H5"></path>
+                    </svg>
+                    <span id="label-btn-back">Back</span>
+                  </button>
+                  <p class="demo-note" id="demo-note-inline">Demo mode is on. Nothing leaves this browser.</p>
+                  <button type="button" class="btn-primary" id="btn-next">
+                    <span id="label-btn-next">Continue</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M5 12h14"></path>
+                      <path d="m12 5 7 7-7 7"></path>
+                    </svg>
+                  </button>
+                  <button type="submit" class="btn-primary" id="btn-submit" hidden>
+                    <span id="label-btn-submit">Send enquiry (demo)</span>
+                  </button>
+                </div>
+                <p class="demo-note demo-note-below" id="demo-note-below" hidden></p>
+              </form>
+            </section>
+
+            <!-- Success Card -->
+            <section id="success-card" class="card" aria-labelledby="enquiry-success-heading" hidden>
+              <div class="success-header">
+                <svg class="success-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <path d="m9 12 2 2 4-4"></path>
+                </svg>
+                <div>
+                  <h2 class="success-heading" id="enquiry-success-heading" tabindex="-1"></h2>
+                  <p class="success-body" id="success-body"></p>
+                </div>
+              </div>
+
+              <dl class="success-meta">
+                <div>
+                  <dt id="success-ref-label">Demo reference</dt>
+                  <dd class="mono-ref" id="success-ref-value">GF-DEMO-0000</dd>
+                </div>
+                <div>
+                  <dt id="success-mode-label">Adapter mode</dt>
+                  <dd id="success-mode-value"></dd>
+                </div>
+              </dl>
+
+              <h3 class="success-checks-title" id="success-checks-title"></h3>
+              <ul class="success-checks" id="success-checks"></ul>
+
+              <p class="draft-box" id="success-draft-note"></p>
+
+              <div class="success-actions">
+                <button type="button" class="btn-primary" id="btn-start-another">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                  </svg>
+                  <span id="label-btn-start-another">Start a new enquiry</span>
+                </button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Minimization Section -->
+      <section id="data-notice" class="section-white" aria-labelledby="data-notice-heading">
+        <div class="container">
+          <div class="section-intro">
+            <p class="eyebrow" id="dn-eyebrow">Data minimization</p>
+            <h2 class="section-heading" id="data-notice-heading">What we ask for — and what we leave out</h2>
+            <p class="section-lead" id="dn-intro"></p>
+          </div>
+
+          <div class="notice-grid">
+            <div class="notice-table-col">
+              <h3 class="sub-heading" id="dn-ask-heading">Fields in this form</h3>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <tbody id="dn-ask-rows"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="notice-side-col">
+              <h3 class="sub-heading" id="dn-dont-ask-heading">Intentionally not asked</h3>
+              <ul class="dont-ask-list" id="dn-dont-ask-list"></ul>
+
+              <div class="handling-block">
+                <h3 class="sub-heading" id="dn-handling-heading">Careful handling in this demo</h3>
+                <p id="dn-handling-body"></p>
+                <p class="to-confirm" id="dn-to-confirm"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- About Section -->
+      <section id="about" class="section-canvas" aria-labelledby="about-heading">
+        <div class="container">
+          <div class="section-intro">
+            <p class="eyebrow" id="about-eyebrow">About this kit</p>
+            <h2 class="section-heading" id="about-heading">Greenfield International School, Jaipur</h2>
+            <p class="section-lead" id="about-body"></p>
+            <p class="field-hint" id="about-disclaimer"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <p class="footer-school" id="footer-school-name">Greenfield International School, Jaipur</p>
+          <p class="footer-meta" id="footer-exercise-meta">Fictional demo · Ref. ASJi/HR/TASK/2026/026</p>
+        </div>
+        <div class="footer-links">
+          <a href="#enquiry-form" id="footer-link-admissions">Admissions</a>
+          <a href="#data-notice" id="footer-link-notice">Data Notice</a>
+          <a href="#about" id="footer-link-about">About</a>
+          <button type="button" class="text-link-btn" id="btn-reopen-banner">Analytics choice</button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Consent Banner Kit v2 (strictly separate from child-data form consent) -->
+    <div
+      class="consent-banner"
+      role="region"
+      aria-label="Website analytics choice"
+      id="consent-banner"
+      hidden
+    >
+      <div class="banner-header">
+        <div>
+          <h2 class="banner-heading" id="banner-heading">Analytics choice for this website</h2>
+          <p class="banner-summary" id="banner-summary"></p>
+        </div>
+        <button
+          type="button"
+          class="banner-close-btn"
+          id="btn-banner-close"
+          aria-label="Close"
+          hidden
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="banner-details" id="banner-details" hidden>
+        <div id="banner-details-body"></div>
+        <p class="banner-current-choice" id="banner-current-choice"></p>
+      </div>
+
+      <div class="banner-actions">
+        <button type="button" class="banner-choice-btn" id="btn-banner-decline">Decline analytics</button>
+        <button type="button" class="banner-choice-btn" id="btn-banner-accept">Accept analytics</button>
+        <button
+          type="button"
+          class="banner-details-btn"
+          id="btn-banner-details"
+          aria-expanded="false"
+          aria-controls="banner-details"
+        >
+          <span id="label-banner-details">Details</span>
+          <svg id="icon-banner-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Plain JavaScript modules (work both directly via file:// and over HTTP, zero build step) -->
+    <script src="./js/constants.js"></script>
+    <script src="./js/i18n.js"></script>
+    <script src="./js/safeHandling.js"></script>
+    <script src="./js/validation.js"></script>
+    <script src="./js/submitAdapter.js"></script>
+    <script src="./js/consentBanner.js"></script>
+    <script src="./js/app.js"></script>
   </body>
 </html>
