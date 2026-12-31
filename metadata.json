@@ -1,0 +1,6 @@
+{
+  "name": "Greenfield Admissions Enquiry Kit",
+  "description": "A bilingual English and Hindi three-step admissions enquiry form for the fictional Greenfield International School, Jaipur, with child-data consent, data minimization, and a reusable analytics consent banner.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
