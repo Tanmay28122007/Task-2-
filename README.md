@@ -159,5 +159,3 @@ I used AI assistance during this task for:
 - Refactoring the prototype into plain HTML, CSS, and JavaScript with zero framework or build step, and expanding the automated `node:test` suite under `tests/enquiry.test.js`.
 - Generating the fictional courtyard illustration (`assets/images/greenfield_campus_jaipur_*.jpg`).
 - Checking keyboard focus flow, ARIA attributes (`aria-describedby`, `aria-invalid`, `role="alert"`), colour contrast, and wording against the brief’s rules (avoiding legal overclaims and prohibited words).
-
-I am ready to walk through and explain every module, validation rule, banner change, and test in my own words during review.
