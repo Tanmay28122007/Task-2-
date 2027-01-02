@@ -76,7 +76,6 @@
     contactEmail: 'error-contact-email',
     contactPhone: 'error-contact-phone',
     message: 'error-message',
-    isParentOrGuardian: 'error-consent-guardian',
     consentToContact: 'error-consent-contact',
     consentToKeepEnquiry: 'error-consent-keep',
   };
@@ -89,7 +88,6 @@
     contactEmail: 'hint-contact-email',
     contactPhone: 'hint-contact-phone',
     message: 'hint-message counter-message',
-    isParentOrGuardian: 'detail-consent-guardian',
     consentToContact: 'detail-consent-contact',
     consentToKeepEnquiry: 'detail-consent-keep',
   };
@@ -241,8 +239,7 @@
 
     setText('consent-legend', t.form.consent.legend);
     setText('consent-hint', t.form.consent.hint);
-    setText('label-consent-guardian', t.form.consent.guardianLabel);
-    setText('detail-consent-guardian', t.form.consent.guardianDetail);
+    setText('guardian-statement', t.form.consent.guardianStatement);
     setText('label-consent-contact', t.form.consent.contactLabel);
     setText('detail-consent-contact', t.form.consent.contactDetail);
     setText('label-consent-keep', t.form.consent.keepLabel);
@@ -431,12 +428,6 @@
     });
 
     var pairs = [
-      {
-        field: 'isParentOrGuardian',
-        cardId: 'card-consent-guardian',
-        inputId: 'field-consent-guardian',
-        checked: state.formData.isParentOrGuardian,
-      },
       {
         field: 'consentToContact',
         cardId: 'card-consent-contact',
@@ -671,11 +662,7 @@
       renderMessageCounter();
     }
     renderErrors();
-    if (
-      field === 'isParentOrGuardian' ||
-      field === 'consentToContact' ||
-      field === 'consentToKeepEnquiry'
-    ) {
+    if (field === 'consentToContact' || field === 'consentToKeepEnquiry') {
       renderConsentCards();
     }
   }
@@ -903,9 +890,6 @@
       updateField('message', e.target.value);
     });
 
-    byId('field-consent-guardian').addEventListener('change', function (e) {
-      updateField('isParentOrGuardian', e.target.checked);
-    });
     byId('field-consent-contact').addEventListener('change', function (e) {
       updateField('consentToContact', e.target.checked);
     });
@@ -935,7 +919,12 @@
     byId('btn-reopen-banner').addEventListener('click', openBannerPreferences);
 
     window.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && state.bannerOpen) {
+      if (e.key !== 'Escape') return;
+      var action = bannerKit.handleBannerEscape({
+        bannerOpen: state.bannerOpen,
+        isDismissible: state.bannerReopened,
+      });
+      if (action.handled && action.closeBanner) {
         closeBanner();
       }
     });

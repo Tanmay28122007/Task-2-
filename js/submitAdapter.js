@@ -28,7 +28,6 @@
       language: lang,
       noticeVersion: constants.NOTICE_VERSION,
       confirmations: {
-        isParentOrGuardian: Boolean(data.isParentOrGuardian),
         consentToContact: Boolean(data.consentToContact),
         consentToKeepEnquiry: Boolean(data.consentToKeepEnquiry),
       },
@@ -44,7 +43,7 @@
     var mode = opts.mode || 'dummy';
 
     return async function submitEnquiry(data, lang) {
-      if (!data.isParentOrGuardian || !data.consentToContact || !data.consentToKeepEnquiry) {
+      if (!data.consentToContact || !data.consentToKeepEnquiry) {
         return { ok: false, mode: mode, referenceId: '', networkCalled: false, error: 'CONSENT_INCOMPLETE' };
       }
 

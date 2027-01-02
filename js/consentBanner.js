@@ -1,5 +1,6 @@
-// Consent Banner Kit v2 — kept separate from child-data form consent.
-// Styles are bundled in styles.css (fixes v1 gap). Fails closed on bad storage/version.
+// Consent Banner Kit v2 — separate from child-data form consent.
+// Banner styles live in an internal <style> block in index.html (works without styles.css).
+// Fails closed on broken storage, corrupted JSON, or changed banner version.
 (function (root) {
   'use strict';
 
@@ -105,6 +106,20 @@
     return previousChoice === 'accepted' && nextChoice === 'declined' && Boolean(scriptsActivated);
   }
 
+  // Escape never grants, implies, or persists consent.
+  // It closes the banner only when the banner is dismissible (reopened preferences).
+  function handleBannerEscape(bannerState) {
+    if (!bannerState || !bannerState.bannerOpen) {
+      return { handled: false, closeBanner: false, choiceChanged: false, shouldSave: false };
+    }
+    return {
+      handled: true,
+      closeBanner: Boolean(bannerState.isDismissible),
+      choiceChanged: false,
+      shouldSave: false,
+    };
+  }
+
   var api = {
     BANNER_STORAGE_KEY: BANNER_STORAGE_KEY,
     loadAnalyticsPreference: loadAnalyticsPreference,
@@ -113,6 +128,7 @@
     shouldRunAnalytics: shouldRunAnalytics,
     activateDeferredAnalyticsScripts: activateDeferredAnalyticsScripts,
     needsReloadAfterWithdrawal: needsReloadAfterWithdrawal,
+    handleBannerEscape: handleBannerEscape,
   };
 
   if (typeof module !== 'undefined' && module.exports) {

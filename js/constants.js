@@ -41,7 +41,6 @@
       contactPhone: '',
       preferredTime: 'anytime',
       message: '',
-      isParentOrGuardian: false,
       consentToContact: false,
       consentToKeepEnquiry: false,
     };

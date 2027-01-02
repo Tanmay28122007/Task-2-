@@ -20,7 +20,6 @@
     contactEmail: 'field-contact-email',
     contactPhone: 'field-contact-phone',
     message: 'field-message',
-    isParentOrGuardian: 'field-consent-guardian',
     consentToContact: 'field-consent-contact',
     consentToKeepEnquiry: 'field-consent-keep',
   };
@@ -77,7 +76,6 @@
     }
 
     if (step === 3) {
-      if (!data.isParentOrGuardian) add('isParentOrGuardian', 'guardianRequired');
       if (!data.consentToContact) add('consentToContact', 'consentContactRequired');
       if (!data.consentToKeepEnquiry) add('consentToKeepEnquiry', 'consentKeepRequired');
     }

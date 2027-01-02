@@ -135,11 +135,10 @@
             'Website analytics choice is completely separate and lives in the cookie/analytics bar at the bottom of the page.',
         },
         consent: {
-          legend: 'Your confirmations (all boxes start unticked)',
-          hint: 'Please tick each box only if you agree. None are pre-selected.',
-          guardianLabel: 'I confirm I am the child’s parent or lawful guardian.',
-          guardianDetail:
-            'Required because this enquiry relates to a child under 18.',
+          legend: 'Your consent choices (both boxes start unticked)',
+          hint: 'Please tick each box separately only if you agree. Neither box is pre-selected.',
+          guardianStatement:
+            'Parent or lawful guardian declaration: By submitting this enquiry for a child under 18, you confirm that you are the child’s parent or lawful guardian. (Draft note: accepted methods for checking parental status under Section 9 remain to be confirmed.)',
           contactLabel: 'I agree to be contacted about this admission enquiry.',
           contactDetail:
             'Only via the single email or phone number you entered in Step 2.',
@@ -178,8 +177,6 @@
             'Please enter a valid phone number with 7 to 15 digits.',
           messageTooLong:
             'Please shorten your message to 400 characters or fewer.',
-          guardianRequired:
-            'Please confirm that you are the parent or lawful guardian before sending.',
           consentContactRequired:
             'Please tick the separate box agreeing to be contacted about this enquiry.',
           consentKeepRequired:
@@ -196,7 +193,7 @@
           modeEndpointValue: 'Endpoint mode',
           whatWeRecorded: 'What was checked',
           recordedItems: [
-            'Parent or guardian confirmation ticked',
+            'Parent or lawful guardian declaration shown above both consent choices',
             'Separate permission to contact about admission ticked',
             'Separate permission to keep the enquiry for follow-up ticked',
             'No personal data added to the page URL or browser console',
@@ -286,8 +283,8 @@
         detailsToggleShow: 'Details',
         detailsToggleHide: 'Hide details',
         detailsBody: [
-          'This banner is reused from our Consent Banner Kit (Version 2) with styles bundled inside styles.css, and stays completely separate from the child-data consent step inside the enquiry form.',
-          'It fails closed: broken storage, corrupted data, or a changed banner version resets your choice and keeps analytics off. In this demo, no real analytics script loads even if you accept.',
+          'This banner is reused from our Consent Banner Kit (Version 2) with styles placed inside its own internal <style> block, so it renders and works even if styles.css is unavailable. It stays completely separate from the child-data consent step inside the enquiry form.',
+          'It fails closed: broken storage, corrupted data, or a changed banner version resets your choice and keeps analytics off. Pressing Escape never grants or implies consent. In this demo, no real analytics script loads even if you accept.',
           'You can change or withdraw your choice at any time using the "Analytics choice" link in the footer. On a live site where a script had already run, refreshing the page stops it completely.',
         ],
         currentChoicePrefix: 'Current setting:',
@@ -464,12 +461,10 @@
             'वेबसाइट एनालिटिक्स का विकल्प पूरी तरह अलग है और पृष्ठ के नीचे स्थित बैनर में दिया गया है।',
         },
         consent: {
-          legend: 'आपकी पुष्टि (सभी बॉक्स बिना टिक किए हुए शुरू होते हैं)',
-          hint: 'केवल सहमति होने पर ही प्रत्येक बॉक्स को चुनें। कोई भी बॉक्स पहले से चुना हुआ नहीं है।',
-          guardianLabel:
-            'मैं पुष्टि करता/करती हूँ कि मैं बच्चे का/की माता-पिता या विधिक अभिभावक हूँ।',
-          guardianDetail:
-            'आवश्यक क्योंकि यह पूछताछ 18 वर्ष से कम आयु के बच्चे से संबंधित है।',
+          legend: 'आपकी सहमति के विकल्प (दोनों बॉक्स बिना टिक किए हुए शुरू होते हैं)',
+          hint: 'केवल सहमति होने पर ही प्रत्येक बॉक्स को अलग से चुनें। कोई भी बॉक्स पहले से चुना हुआ नहीं है।',
+          guardianStatement:
+            'माता-पिता या विधिक अभिभावक घोषणा: 18 वर्ष से कम आयु के बच्चे के लिए यह पूछताछ भेजते समय आप पुष्टि करते/करती हैं कि आप बच्चे के माता-पिता या विधिक अभिभावक हैं। (ड्राफ़्ट नोट: धारा 9 के तहत अभिभावक स्थिति जाँचने के स्वीकृत तरीकों की पुष्टि होनी शेष है।)',
           contactLabel:
             'मैं इस प्रवेश पूछताछ के संबंध में संपर्क किए जाने के लिए सहमत हूँ।',
           contactDetail:
@@ -509,8 +504,6 @@
           phoneInvalid: 'कृपया 7 से 15 अंकों का सही फ़ोन नंबर लिखें।',
           messageTooLong:
             'कृपया अपना संदेश 400 अक्षरों या उससे कम में रखें।',
-          guardianRequired:
-            'कृपया भेजने से पहले पुष्टि करें कि आप माता-पिता या विधिक अभिभावक हैं।',
           consentContactRequired:
             'कृपया इस पूछताछ के लिए संपर्क किए जाने वाले अलग बॉक्स पर टिक करें।',
           consentKeepRequired:
@@ -527,7 +520,7 @@
           modeEndpointValue: 'एंडपॉइंट मोड',
           whatWeRecorded: 'क्या जाँचा गया',
           recordedItems: [
-            'माता-पिता या अभिभावक की पुष्टि चुनी गई',
+            'माता-पिता या विधिक अभिभावक घोषणा दोनों विकल्पों के ऊपर दिखाई गई',
             'प्रवेश के विषय में संपर्क की अलग सहमति चुनी गई',
             'फ़ॉलो-अप हेतु पूछताछ सहेजने की अलग सहमति चुनी गई',
             'पृष्ठ के URL या ब्राउज़र कंसोल में कोई व्यक्तिगत डेटा नहीं गया',
@@ -617,8 +610,8 @@
         detailsToggleShow: 'विवरण',
         detailsToggleHide: 'विवरण छिपाएँ',
         detailsBody: [
-          'यह बैनर हमारे Consent Banner Kit (संस्करण 2) से पुनः उपयोग किया गया है और इसकी स्टाइल styles.css में एक साथ शामिल हैं। यह फ़ॉर्म के बाल-डेटा सहमति चरण से पूरी तरह अलग है।',
-          'यह fail-closed तरीके से काम करता है: खराब स्टोरेज, टूटा हुआ डेटा या बदला हुआ संस्करण मिलने पर विकल्प रीसेट होकर एनालिटिक्स बंद रहता है। इस डेमो में स्वीकार करने पर भी कोई वास्तविक स्क्रिप्ट लोड नहीं होती।',
+          'यह बैनर हमारे Consent Banner Kit (संस्करण 2) से पुनः उपयोग किया गया है और इसकी स्टाइल इसके अपने आंतरिक <style> ब्लॉक में रखी गई हैं, इसलिए styles.css उपलब्ध न होने पर भी यह सही काम करता है। यह फ़ॉर्म के बाल-डेटा सहमति चरण से पूरी तरह अलग है।',
+          'यह fail-closed तरीके से काम करता है: खराब स्टोरेज, टूटा हुआ डेटा या बदला हुआ संस्करण मिलने पर विकल्प रीसेट होकर एनालिटिक्स बंद रहता है। Escape दबाने से कभी सहमति नहीं मानी जाती। इस डेमो में स्वीकार करने पर भी कोई वास्तविक स्क्रिप्ट लोड नहीं होती।',
           'आप फ़ुटर के "एनालिटिक्स विकल्प" लिंक से कभी भी विकल्प बदल या वापस ले सकते हैं। यदि किसी लाइव साइट पर स्क्रिप्ट पहले ही चल चुकी हो, तो पृष्ठ रीफ़्रेश करने पर वह पूरी तरह रुकती है।',
         ],
         currentChoicePrefix: 'वर्तमान स्थिति:',

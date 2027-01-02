@@ -1,4 +1,6 @@
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { describe, it } = require('node:test');
 
 const {
@@ -11,6 +13,7 @@ const {
   BANNER_STORAGE_KEY,
   activateDeferredAnalyticsScripts,
   clearAnalyticsPreference,
+  handleBannerEscape,
   loadAnalyticsPreference,
   needsReloadAfterWithdrawal,
   saveAnalyticsPreference,
@@ -36,6 +39,8 @@ const {
   validateStep,
 } = require('../js/validation.js');
 
+const ROOT_DIR = path.join(__dirname, '..');
+
 function makeValidFictionalData(overrides) {
   return Object.assign(
     createInitialFormData(),
@@ -49,7 +54,6 @@ function makeValidFictionalData(overrides) {
       contactPhone: '',
       preferredTime: 'morning',
       message: 'Could you share details about transport routes?',
-      isParentOrGuardian: true,
       consentToContact: true,
       consentToKeepEnquiry: true,
     },
@@ -153,40 +157,46 @@ describe('Greenfield Admissions Enquiry Kit — automated tests', () => {
     assert.equal(errors[0].code, 'messageTooLong');
   });
 
-  it('7. Step 3 starts with all consent checkboxes unticked by default', () => {
+  it('7. Step 3 starts with both consent checkboxes unticked by default', () => {
     const fresh = createInitialFormData();
-    assert.equal(fresh.isParentOrGuardian, false);
     assert.equal(fresh.consentToContact, false);
     assert.equal(fresh.consentToKeepEnquiry, false);
+    assert.equal('isParentOrGuardian' in fresh, false);
   });
 
-  it('8. Step 3 blocks progression unless guardian, contact, and keep boxes are all ticked', () => {
+  it('8. Step 3 blocks progression unless both consent boxes are ticked', () => {
     const noneTicked = makeValidFictionalData({
-      isParentOrGuardian: false,
-      consentToContact: false,
-      consentToKeepEnquiry: false,
-    });
-    assert.equal(validateStep(3, noneTicked, 'en').length, 3);
-
-    const onlyGuardian = makeValidFictionalData({
-      isParentOrGuardian: true,
       consentToContact: false,
       consentToKeepEnquiry: false,
     });
     assert.deepEqual(
-      validateStep(3, onlyGuardian, 'en').map((e) => e.field),
+      validateStep(3, noneTicked, 'en').map((e) => e.field),
       ['consentToContact', 'consentToKeepEnquiry']
     );
 
-    const missingKeep = makeValidFictionalData({
-      isParentOrGuardian: true,
+    const onlyContact = makeValidFictionalData({
       consentToContact: true,
       consentToKeepEnquiry: false,
     });
     assert.deepEqual(
-      validateStep(3, missingKeep, 'en').map((e) => e.field),
+      validateStep(3, onlyContact, 'en').map((e) => e.field),
       ['consentToKeepEnquiry']
     );
+
+    const onlyKeep = makeValidFictionalData({
+      consentToContact: false,
+      consentToKeepEnquiry: true,
+    });
+    assert.deepEqual(
+      validateStep(3, onlyKeep, 'en').map((e) => e.field),
+      ['consentToContact']
+    );
+
+    const bothTicked = makeValidFictionalData({
+      consentToContact: true,
+      consentToKeepEnquiry: true,
+    });
+    assert.deepEqual(validateStep(3, bothTicked, 'en'), []);
   });
 
   it('9. Switching EN/HI translates active error messages while preserving typed input values', () => {
@@ -208,14 +218,19 @@ describe('Greenfield Admissions Enquiry Kit — automated tests', () => {
     assert.ok(TRANSLATIONS.hi.form.notice.heading.length > 0);
   });
 
-  it('10. Submit adapter blocks submission if any consent box is unticked, even in dummy mode', async () => {
+  it('10. Submit adapter blocks submission if either consent box is unticked, even in dummy mode', async () => {
     const adapter = createSubmitAdapter({ mode: 'dummy' });
-    const incomplete = makeValidFictionalData({ consentToKeepEnquiry: false });
-    const result = await adapter(incomplete, 'en');
+    const missingKeep = makeValidFictionalData({ consentToKeepEnquiry: false });
+    const res1 = await adapter(missingKeep, 'en');
+    assert.equal(res1.ok, false);
+    assert.equal(res1.networkCalled, false);
+    assert.equal(res1.error, 'CONSENT_INCOMPLETE');
 
-    assert.equal(result.ok, false);
-    assert.equal(result.networkCalled, false);
-    assert.equal(result.error, 'CONSENT_INCOMPLETE');
+    const missingContact = makeValidFictionalData({ consentToContact: false });
+    const res2 = await adapter(missingContact, 'en');
+    assert.equal(res2.ok, false);
+    assert.equal(res2.networkCalled, false);
+    assert.equal(res2.error, 'CONSENT_INCOMPLETE');
   });
 
   it('11. Dummy mode sends zero network requests and prints no personal data to console', async () => {
@@ -262,7 +277,7 @@ describe('Greenfield Admissions Enquiry Kit — automated tests', () => {
     }
   });
 
-  it('12. Endpoint mode sends only minimized fields (single contact channel and notice version)', async () => {
+  it('12. Endpoint mode sends only minimized fields (single contact channel, two consents, notice version)', async () => {
     let capturedUrl = '';
     let capturedBody = '';
     const adapter = createSubmitAdapter({
@@ -292,6 +307,10 @@ describe('Greenfield Admissions Enquiry Kit — automated tests', () => {
     assert.equal(payload.contactValue, '+91 98000 00000');
     assert.equal(payload.language, 'hi');
     assert.equal(payload.noticeVersion, NOTICE_VERSION);
+    assert.deepEqual(payload.confirmations, {
+      consentToContact: true,
+      consentToKeepEnquiry: true,
+    });
     assert.equal('contactEmail' in payload, false);
     assert.equal('message' in payload, false);
   });
@@ -338,9 +357,7 @@ describe('Greenfield Admissions Enquiry Kit — automated tests', () => {
   });
 
   it('16. App source files contain no console.log or URL history writes with personal data', () => {
-    const fs = require('node:fs');
-    const path = require('node:path');
-    const jsDir = path.join(__dirname, '..', 'js');
+    const jsDir = path.join(ROOT_DIR, 'js');
     const files = fs.readdirSync(jsDir).filter((f) => f.endsWith('.js'));
     for (const file of files) {
       const content = fs.readFileSync(path.join(jsDir, file), 'utf8');
@@ -407,7 +424,6 @@ describe('Greenfield Admissions Enquiry Kit — automated tests', () => {
     assert.equal(appended.length, 1);
     assert.equal(appended[0].src, 'https://example.invalid/analytics.js');
 
-    // Second call must NOT inject the same script again
     assert.equal(activateDeferredAnalyticsScripts('accepted', fakeDoc), 0);
     assert.equal(appended.length, 1);
   });
@@ -416,5 +432,113 @@ describe('Greenfield Admissions Enquiry Kit — automated tests', () => {
     assert.equal(needsReloadAfterWithdrawal('accepted', 'declined', true), true);
     assert.equal(needsReloadAfterWithdrawal('accepted', 'declined', false), false);
     assert.equal(needsReloadAfterWithdrawal('unset', 'declined', true), false);
+  });
+
+  it('20. Escape key leaves non-dismissible banner open and never grants or saves consent', () => {
+    const closedResult = handleBannerEscape({ bannerOpen: false, isDismissible: false });
+    assert.deepEqual(closedResult, {
+      handled: false,
+      closeBanner: false,
+      choiceChanged: false,
+      shouldSave: false,
+    });
+
+    const lockedResult = handleBannerEscape({ bannerOpen: true, isDismissible: false });
+    assert.deepEqual(lockedResult, {
+      handled: true,
+      closeBanner: false,
+      choiceChanged: false,
+      shouldSave: false,
+    });
+  });
+
+  it('21. Escape key closes a dismissible reopened banner without implying or persisting consent', () => {
+    const storage = createMemoryStorage();
+    const result = handleBannerEscape({ bannerOpen: true, isDismissible: true });
+    assert.deepEqual(result, {
+      handled: true,
+      closeBanner: true,
+      choiceChanged: false,
+      shouldSave: false,
+    });
+    assert.equal(loadAnalyticsPreference(storage), null);
+    assert.equal(shouldRunAnalytics('unset'), false);
+
+    const appSource = fs.readFileSync(path.join(ROOT_DIR, 'js', 'app.js'), 'utf8');
+    const escapeBlockMatch = appSource.match(/window\.addEventListener\('keydown',[\s\S]*?\}\);/);
+    assert.ok(escapeBlockMatch, 'keydown listener should exist');
+    assert.equal(escapeBlockMatch[0].includes('chooseAnalytics'), false);
+    assert.equal(escapeBlockMatch[0].includes('accepted'), false);
+    assert.equal(escapeBlockMatch[0].includes('handleBannerEscape'), true);
+  });
+
+  it('22. Consent banner styles are self-contained inside index.html and work without styles.css', () => {
+    const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+    const css = fs.readFileSync(path.join(ROOT_DIR, 'styles.css'), 'utf8');
+
+    const styleMatch = html.match(/<style id="consent-banner-styles">([\s\S]*?)<\/style>/);
+    assert.ok(styleMatch, 'internal <style id="consent-banner-styles"> block must exist');
+    const inlineCss = styleMatch[1];
+
+    for (const selector of [
+      '.consent-banner',
+      '.banner-header',
+      '.banner-heading',
+      '.banner-summary',
+      '.banner-close-btn',
+      '.banner-details',
+      '.banner-current-choice',
+      '.banner-actions',
+      '.banner-choice-btn',
+      '.banner-details-btn',
+      'body.banner-open',
+      ':focus-visible',
+      '[hidden]',
+    ]) {
+      assert.ok(inlineCss.includes(selector), `inline banner CSS missing ${selector}`);
+    }
+
+    // Must not rely on CSS custom properties defined in styles.css
+    assert.equal(/var\(--/.test(inlineCss), false);
+    // Avoid duplicating banner CSS in styles.css
+    assert.equal(css.includes('.consent-banner'), false);
+    assert.equal(css.includes('body.banner-open'), false);
+  });
+
+  it('23. index.html renders exactly two consent checkboxes, both unchecked by default', () => {
+    const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+    const checkboxTags = html.match(/<input[^>]*type="checkbox"[^>]*>/g) || [];
+    assert.equal(checkboxTags.length, 2);
+
+    const ids = checkboxTags.map((tag) => {
+      const m = tag.match(/id="([^"]+)"/);
+      return m ? m[1] : '';
+    });
+    assert.deepEqual(ids, ['field-consent-contact', 'field-consent-keep']);
+
+    for (const tag of checkboxTags) {
+      assert.equal(/\bchecked\b/.test(tag), false, `checkbox must start unchecked: ${tag}`);
+      assert.ok(tag.includes('aria-required="true"'));
+      assert.ok(tag.includes('aria-describedby='));
+    }
+
+    assert.equal(html.includes('field-consent-guardian'), false);
+    assert.ok(html.includes('id="guardian-statement"'));
+  });
+
+  it('24. EN and HI consent, guardian statement, error, and banner keys match completely', () => {
+    for (const lang of ['en', 'hi']) {
+      const consent = TRANSLATIONS[lang].form.consent;
+      assert.ok(consent.guardianStatement.length > 20);
+      assert.ok(consent.contactLabel.length > 10);
+      assert.ok(consent.contactDetail.length > 10);
+      assert.ok(consent.keepLabel.length > 10);
+      assert.ok(consent.keepDetail.length > 10);
+      assert.equal('guardianLabel' in consent, false);
+      assert.ok(TRANSLATIONS[lang].form.errors.consentContactRequired.length > 10);
+      assert.ok(TRANSLATIONS[lang].form.errors.consentKeepRequired.length > 10);
+      assert.equal('guardianRequired' in TRANSLATIONS[lang].form.errors, false);
+      assert.ok(TRANSLATIONS[lang].banner.withdrawnReloadNote.length > 20);
+    }
   });
 });
